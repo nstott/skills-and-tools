@@ -2,7 +2,9 @@
 # Auto-route a placed board with KiCad Routing Tools (drandyhaas), at the fab's standard tier, planes kept clean.
 #   pcb-route.sh setup                                   clone/update the router, venv, Rust core
 #   pcb-route.sh IN.kicad_pcb OUTDIR [--planes "GND=In1.Cu +3V3=In2.Cu"] [--pair "/USB_D+ /USB_D-"]...
-#                [--power "+3V3=0.25 /VSYS=0.4 ..."] [--nets "PATTERN ..."] [--skip "NET ..."] [--ripup N]
+#                [--power "+3V3=0.25 /VSYS=0.4 ..."] [--nets "PATTERN ..."] [--skip "NET ..."] [--ripup N] [--sch SCH]
+# --sch: the schematic, when IN is a scratch copy away from the project (pcb-quality needs it for pin types; without
+# it every IC pin counts as a power pin and the summary shows false "no decoupling cap" BADs).
 # Stages in OUTDIR: 0-in, 1-planes, 2-pairN, 3-route, 4-retry (open nets again, more rip-up), 5-final (pcb-tidy prune,
 # vias out of pads, widen the --power nets, straighten corners). Prints DRC (zones refilled) and pcb-quality summaries; exit 1 while any
 # net is open or a copper DRC error is left. --skip: nets a copper pour already joins (a reference regulator's LX pour
@@ -31,7 +33,7 @@ fi
 in="$1"; out="$2"
 [ -f "$in" ] && [ -n "$out" ] || die "usage: pcb-route.sh setup | pcb-route.sh IN.kicad_pcb OUTDIR [--planes ..] [--pair ..] [--power ..] [--nets ..] [--skip ..] [--ripup N]"
 shift 2
-planes=""; power=""; nets="*"; skip=""; ripup=6; pairs=()
+planes=""; power=""; nets="*"; skip=""; ripup=6; pairs=(); sch=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --planes) planes="$2"; shift 2;;
@@ -40,6 +42,7 @@ while [ $# -gt 0 ]; do
     --nets) nets="$2"; shift 2;;
     --skip) skip="$2"; shift 2;;
     --ripup) ripup="$2"; shift 2;;
+    --sch) sch="$2"; shift 2;;
     *) die "unknown option $1";;
   esac
 done
@@ -147,8 +150,9 @@ grep -cE '^straightened' "$out/5-final.tidy.log" | sed 's/^/tidy: straightened c
 grep -E '^(moved|removed redundant).*via|no clear spot' "$out/5-final.tidy.log" | sed 's/^/tidy: /'
 grep -hE 'Single-ended:|Multi-point:|Diff pairs:' "$out"/*.log | cut -c1-120
 check "$out/5-final.kicad_pcb"
-sch="${in%.kicad_pcb}.kicad_sch"
-[ -f "$sch" ] && cp "$sch" "$out/5-final.kicad_sch"
+[ -n "$sch" ] || sch="${in%.kicad_pcb}.kicad_sch"
+if [ -f "$sch" ]; then cp "$sch" "$out/5-final.kicad_sch"
+else echo "warning: no schematic ($sch); pcb-quality guesses pin types (pass --sch)" >&2; fi
 python3 "$TOOLS_DIR/pcb-quality.py" "$out/5-final.kicad_pcb" > "$out/5-final.quality.txt"
 grep -E '^(BAD|WARN)' "$out/5-final.quality.txt" | head -40
 # the router can drop vias into same-net pads despite --same-net-pad-clearance (seen on back-side parts);
