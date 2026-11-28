@@ -34,6 +34,14 @@ Router behaviour to plan around:
   JLC's costlier tier. Keep `standard` + `--escalation off` and fix what fails by hand.
 - `--layer-costs ... -1` forbids a layer for tracks. Give every plane layer -1, or it will route signals on the plane
   and slot it (pcb-review `plane-cuts`).
+- A single-net `route.py` call may lower the Default clearance in its output `.kicad_pro` ("automatic descent", e.g.
+  0.127 -> 0.1 mm) so the copper reads clean. Pass `--clearance 0.127`, and check the result with DRC against the
+  project's own `.kicad_pro`, not the stage copy. Its improvement gate reverts a run that breaks other nets; then
+  hand-route instead of adding rip-up.
+- Routing a scratch copy away from the project: pass `pcb-route.sh ... --sch PROJECT.kicad_sch`, or the quality summary
+  guesses pin types and shows false decoupling BADs.
+- After moving parts from the back to the top (single-sided assembly), keep the hand-made structures (USB pair, ESD
+  flow-through, regulator pours) and rip the rest: the freed back copper makes routing easier than the original.
 - `--max-ripup N` may rip copper you placed by hand (it is just copper of another net). Use `--max-ripup 0` when
   routing around hand-placed stubs.
 - A net that is partly routed is completed from its existing copper; rip only the bad pieces (In2 segments, one bad

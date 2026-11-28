@@ -12,8 +12,10 @@ Load the DB once (`kicad-mcp-safety` skill: `tools/jlc-load-db.sh`). Then:
 - `tools/jlc_find.py --sql "package='0402' AND description LIKE '%15pF%C0G%'"`
 
 Rules of thumb:
-- **Basic** parts have no per-part setup fee; **Extended** cost about $3 each *distinct* part. Reuse values (one 100 nF,
-  one 10 k) rather than many near-equivalent ones. ICs, crystals, connectors are usually Extended; that's fine.
+- **Basic** and **Preferred** parts have no per-part loading fee; **Extended** cost about $3 each *distinct* part.
+  `jlc_find.py --basic` returns both fee-free kinds. Reuse values (one 100 nF, one 10 k) rather than many
+  near-equivalent ones. ICs, crystals, connectors are usually Extended; that's fine. A divider can often be moved to
+  fee-free E-series values with the same ratio (RT6150 FB: 487k/86.6k -> 220k/39k, 3.31 -> 3.32 V).
 - Check `stock` against quantity x boards. Low stock (e.g. 119) is fine for a prototype run, a risk for volume.
 - Follow the vendor's reference-design part when the manufacturer is strict (crystals, regulator inductors,
   RP2350 core inductor): match MPN exactly, don't substitute "equivalent".
@@ -27,6 +29,17 @@ Rules of thumb:
   open that LCSC part's own drawing (`datasheet-get.py SCH REF --render`) and compare the pads. If they differ, make
   a project footprint from it (`kicad-footprint-from-datasheet`). For a landscape drawing that `sips` renders
   cropped or masked, `qlmanage -t -s 3200 -o OUTDIR ds.pdf` renders the whole sheet.
+
+## Assembly cost (check before the first order)
+The assembly quote is dominated by setup, not parts. `tools/jlc-bom-audit.py fab/bom-jlc.csv fab/cpl-jlc.csv
+[--boards N]` lists every Extended part with its fee and fee-free alternatives, parts on the bottom, and through-hole
+parts. What moves a small 4-layer board from about $40 to over $200:
+- **Parts on both sides**: Economic PCBA is single-sided, so any bottom part forces Standard PCBA with a setup fee and
+  stencil per side. Keep every assembled part on the top unless the board cannot fit otherwise.
+- **Through-hole parts** (pin headers): hand-soldered at extra setup and per-joint cost. Mark them DNP (symbol
+  `dnp yes`, footprint `exclude_from_pos_files exclude_from_bom dnp`) and solder them yourself.
+- **Extended parts**: about $3 each. The 4-layer board itself is cheap at JLC.
+The DB stock is a snapshot; a part that showed stock may be out at JLC when you order (check jlcpcb.com).
 
 ## Write the fields
 Put `LCSC` and `MPN` as hidden symbol fields (the relayout engine's `r.set_part(ref, lcsc, mpn)` does it in a
