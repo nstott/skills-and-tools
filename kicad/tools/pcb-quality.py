@@ -20,8 +20,9 @@ Each finding names the part / net and board coordinates (mm). Checks (thresholds
   power-width    narrowest track on each power net against a width floor (0.25 mm, or --power-width)
   fab-margin     vias, drills and tracks below the fab tier's standard floor (cost or yield risk)
   via-in-pad     vias inside an SMD pad (same-net vias in an exposed/thermal pad are the intended thermal vias)
-  exposed-pad    an IC's exposed pad (SMD pad of 1.5 mm^2 or more) with no via into it: on parts like the RP2350
-                 QFN it is the only GND connection, so it needs a via array to the plane
+  exposed-pad    an IC's exposed pad (SMD pad of 1.5 mm^2 or more with other pads on all four sides of it) with no
+                 via into it: on parts like the RP2350 QFN it is the only GND connection, so it needs a via array
+                 to the plane. Leads and tabs at the package edge (SOT-223, DPAK) are not exposed pads.
   geometry       acute (<90 deg) corners and dangling track ends
   stitching      GND via density over the board area and near the edge
   planes         each signal layer has a GND plane on an adjacent layer
@@ -631,11 +632,17 @@ def main():
                     flag('via-in-pad', 'warn', 'via (%s) inside %s pad %s: needs filled+capped vias (IPC-4761 VII) or solder wicks' % (v['net'], f['ref'], p['num']), (v['x'], v['y']))
 
     # --- exposed pads need vias (board vias or the footprint's own thermal-via pads)
+    def interior(f, p):
+        """An exposed pad sits among the leads: other pads on both sides of it in x and in y (QFN, DFN/WSON EP).
+        A big pad at the package edge is a lead or tab (SOT-223, DPAK) and is not checked here."""
+        o = [q for q in f['pads'] if q is not p and q['num'] != p['num']]
+        return (any(q['x'] < p['x'] - 0.1 for q in o) and any(q['x'] > p['x'] + 0.1 for q in o)
+                and any(q['y'] < p['y'] - 0.1 for q in o) and any(q['y'] > p['y'] + 0.1 for q in o))
     for f in fps:
         if not re.match(r'^(U|IC)\d', f['ref']):
             continue
         for p in f['pads']:
-            if not exposed(p) or not p['net']:
+            if not exposed(p) or not p['net'] or not interior(f, p):
                 continue
             w, h = box(f, p)
             inside = lambda x, y: abs(x - p['x']) < w / 2 and abs(y - p['y']) < h / 2
