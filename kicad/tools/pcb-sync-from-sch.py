@@ -109,6 +109,14 @@ def footprint_from_mod(fp, ref, value, sym_uuid, at, project_dir, pads):
     body = re.sub(r'(\n\t\(attr )', r'\n\t(path "/%s")\1' % sym_uuid, body, count=1)
     if '(path "/' not in body:
         body = body.replace('\n\t(descr', '\n\t(path "/%s")\n\t(descr' % sym_uuid, 1)
+    # a board file stores pad and text angles as absolute (footprint rotation + library angle); without this a footprint
+    # added at 90/270 gets its pads turned 90 deg against its body (seen on a SOT-223: tab across instead of along)
+    if rot:
+        def turn(m):
+            ang = (float(m.group(3) or 0) + rot) % 360
+            return '%s(at %s %s %s)' % (m.group(1), m.group(2).split()[0], m.group(2).split()[1], ('%g' % ang))
+        body = re.sub(r'(\n\t\((?:pad|property|fp_text) [^\n]*(?:\n\t\t[^\n(][^\n]*)*\n\t\t)\(at ([-\d.]+ [-\d.]+)(?: ([-\d.]+))?\)',
+                      turn, body)
     # indent one level: the board holds footprints at depth 1, the library file at depth 0 -> add a tab
     body = '\n'.join('\t' + l if l else l for l in body.split('\n'))
     def pad_uuid(m):
