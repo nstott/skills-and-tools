@@ -32,14 +32,16 @@ Rules of thumb:
 
 ## Assembly cost (check before the first order)
 The assembly quote is dominated by setup, not parts. `tools/jlc-bom-audit.py fab/bom-jlc.csv fab/cpl-jlc.csv
-[--boards N]` lists every Extended part with its fee and fee-free alternatives, parts on the bottom, and through-hole
+[--boards N] [--live]` lists every Extended part with its fee and fee-free alternatives, parts on the bottom, and through-hole
 parts. What moves a small 4-layer board from about $40 to over $200:
 - **Parts on both sides**: Economic PCBA is single-sided, so any bottom part forces Standard PCBA with a setup fee and
   stencil per side. Keep every assembled part on the top unless the board cannot fit otherwise.
 - **Through-hole parts** (pin headers): hand-soldered at extra setup and per-joint cost. Mark them DNP (symbol
   `dnp yes`, footprint `exclude_from_pos_files exclude_from_bom dnp`) and solder them yourself.
 - **Extended parts**: about $3 each. The 4-layer board itself is cheap at JLC.
-The DB stock is a snapshot; a part that showed stock may be out at JLC when you order (check jlcpcb.com).
+Before ordering run the audit with `--live`: it reads current stock and Basic/Preferred status from jlcpcb.com. The
+downloaded catalogue's stock column is stale even on the day it is downloaded (2026-11-28: a switch showed 296k in a
+fresh DB, 618k at JLC; RT6150 1251 vs 515), so a part dropped for "no stock" may be back: re-check it.
 
 ## Write the fields
 Put `LCSC` and `MPN` as hidden symbol fields (the relayout engine's `r.set_part(ref, lcsc, mpn)` does it in a
