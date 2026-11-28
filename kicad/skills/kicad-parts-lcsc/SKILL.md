@@ -57,3 +57,8 @@ CSV. It writes every designator out in full, because JLC reads a range such as `
 are then missing from both the BOM and the CPL, and JLC's "data missing" dialog drops them from assembly. It also
 checks that the BOM and CPL list the same designators. Run `jlc-fab.py --check BOM.csv CPL.csv` on any pair before
 you upload it.
+
+Rotations: JLC's library has its own zero orientation per package, so a correct footprint can show rotated in JLC's
+assembly preview (seen: SOIC-8 off by 90, an AOTA inductor by 180). Don't rotate the footprint on the board, which moves
+its pads. Compare JLC's pink pin-1 dot with the footprint's pin 1, and put the offset in `jlc-rotations.txt` beside
+the .kicad_pcb (`U3 270  # note`; degrees added counter-clockwise). `jlc-fab.py` applies it to every export.
