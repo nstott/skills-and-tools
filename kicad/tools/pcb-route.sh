@@ -10,7 +10,7 @@
 # net is open or a copper DRC error is left. --skip: nets a copper pour already joins (a reference regulator's LX pour
 # inside a no-tracks keep-out), which the router would otherwise stub into the keep-out.
 # Never touches IN: review OUTDIR/5-final.kicad_pcb, then install it yourself (backup first, KiCad closed).
-# Choices baked in (each learned the hard way on rp2350-devboard):
+# Choices baked in (each learned the hard way):
 #   --fab-tier standard --escalation off  : `auto` quietly falls back to 0.15 mm drills / 0.09 mm tracks (surcharge)
 #   plane layers get layer cost -1         : no signal track may slot a plane; other inner layers cost 4, B.Cu 2
 #   via 0.45/0.2, clearance from the project rules (pcb-rules.py sets the floors first)

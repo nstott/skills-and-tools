@@ -25,7 +25,7 @@ Skills must be flat under `<domain>/skills/`; grouping happens at the plugin lev
 ## Install
 
 ```
-/plugin marketplace add ~/hackery/nstott/skills-and-tools
+/plugin marketplace add <path-to>/skills-and-tools
 /plugin install kicad@nstott
 ```
 

@@ -1,6 +1,6 @@
 """Relayout a KiCad 10 schematic: place symbols, draw wires, add power symbols, verify, write atomically.
 
-Typical use is a small spec script (see examples/rp2350_devboard_layout.py):
+Typical use is a small spec script (see examples/ldo_i2c_layout.py):
 
     from kicad_sch.relayout import run, g
 

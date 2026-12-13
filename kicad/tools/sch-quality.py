@@ -479,7 +479,7 @@ def main():
         # 1. LCSC number and MPN name the same part
         if cat_pn and mpn and norm_pn(cat_pn) not in norm_pn(mpn) and norm_pn(mpn) not in norm_pn(cat_pn):
             flag('identity', 'bad', '%s: MPN %s but LCSC %s is %s' % (r, mpn, lcsc, cat_pn), r)
-        # 2. a part-specific symbol's variant suffix must be in the MPN (RT6150B-33 vs RT6150BGQW)
+        # 2. a part-specific symbol's variant suffix must be in the MPN (FOO-33 symbol vs adjustable FOOGQW)
         if lib not in GENERIC_LIBS and mpn:
             m = re.search(r'-((?:\d+(?:\.\d+)?V?\d*)|ADJ|A)$', sym, re.I)
             if m and norm_pn(m.group(1)) not in norm_pn(mpn):

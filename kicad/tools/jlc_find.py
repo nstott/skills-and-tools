@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Query the local JLCPCB parts DB (loaded by jlc-load-db.sh) without going through the MCP.
 
-    jlc_find.py --mfr RT6150          manufacturer part, substring
-    jlc_find.py --lcsc C165948
+    jlc_find.py --mfr LM1117          manufacturer part, substring
+    jlc_find.py --lcsc C1525
     jlc_find.py --passive R 10k 0402  resistor value (k/M/R) + package;  --passive C 100nF 0402 [16V]
     jlc_find.py --sql "package='SOIC-8_208mil' AND description LIKE '%W25Q%'"
 Add --basic to keep only parts with no per-part loading fee: JLCPCB Basic and "Preferred" (Extended parts JLC

@@ -18,4 +18,6 @@ See `tools/README.md`.
 ## Adding to it
 Put what we learn on a project here as soon as it is reusable: a gotcha goes in the relevant skill, a repeatable
 step becomes a script in `tools/` and gets mentioned in a skill. Test scripts on a throwaway copy of a project.
+Keep it general: write the lesson, not the board. No project names, reference designators, coordinates, chosen part
+numbers, stock figures or dates from a specific design, and no personal paths; use neutral examples instead.
 Iterate without version bumps via `../dev-sync.sh`, then `/reload-plugins`.
