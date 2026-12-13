@@ -15,7 +15,7 @@ jumps from about $10 to over $100.
 
 --live asks jlcpcb.com's parts API for each BOM part's current stock and Basic/Extended/Preferred status (sends only
 the LCSC numbers). Use it before ordering: the downloaded catalogue's stock column is stale even on the day it is
-downloaded (seen 2026-11-28: 296k in the DB vs 618k at JLC; 1251 vs 515).
+downloaded (stock figures can be off by a factor of two or more either way).
 """
 import urllib.request
 import csv

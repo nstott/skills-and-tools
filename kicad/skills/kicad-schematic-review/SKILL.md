@@ -95,8 +95,8 @@ deviates silently (a finding).
   which variant is fitted and which variant the circuit is drawn for; they must match. Then check the symbol name,
   description and keywords, the Value, the LCSC catalogue entry and the footprint all name that same variant
   (`sch-quality.py` `identity` flags contradictions it can see: variant suffixes such as `-33`, fixed vs adjustable,
-  pin count and package size, MPN vs LCSC part). Example caught this way: a symbol named `RT6150B-33` (fixed 3.3 V,
-  FB tied to VOUT) on an RT6150BGQW, the adjustable part, which would have regulated to 0.5 V.
+  pin count and package size, MPN vs LCSC part). Example: a symbol for a fixed `-33` regulator (FB tied to
+  VOUT) with the adjustable part's MPN fitted, which would regulate to its 0.5 V reference instead of 3.3 V.
 - **Build a table** per block: datasheet reference (document, page, figure), what it specifies, what the schematic has,
   verdict. Quote numbers, not impressions.
 - **What to compare, by block type**:

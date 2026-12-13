@@ -8,7 +8,7 @@ Case-insensitive substring match against, for every placed symbol, its reference
                current directory, else the current directory)
 --parts/--labels  only search parts / only search labels
 
-Why: related boards live side by side (e.g. ~/hackery/nstott/kicad/*). When a circuit is not in the project you
+Why: related boards live side by side (e.g. ~/kicad/*). When a circuit is not in the project you
 are in, this answers "which project has it" without opening every schematic. Skips .history, .backups and
 .mcp-backups copies.
 """

@@ -18,7 +18,7 @@ get complicated. Concretely:
 ## Workflow
 1. Snapshot connectivity: `PYTHONPATH=${CLAUDE_PLUGIN_ROOT}/tools python3 -m kicad_sch nets SRC.kicad_sch --json nets.json`.
    SRC must be a file **without** generated wires/power symbols; keep one as the permanent source.
-2. Copy `tools/kicad_sch/examples/rp2350_devboard_layout.py` and edit: `r.place()` every symbol (grid units of
+2. Copy `tools/kicad_sch/examples/ldo_i2c_layout.py` and edit: `r.place()` every symbol (grid units of
    1.27 mm), then draw with `r.seg/path`, `r.pwr`, `r.stub_label`, `r.vstub`, `r.pin_or_power`, `r.title`, and set
    text positions with `r.set_text`. `r.pin(ref, num)` gives exact mm coordinates; use it, never guess.
 3. Run it: `python3 spec.py SRC DST --expect nets.json`. Nothing is written unless nets are identical.
